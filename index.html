@@ -19,6 +19,93 @@ button{font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
+<!-- ローディング画面: 「四元素ラボ」をフワッと出して消す。同じタブでは最初の1回だけ。タップで飛ばせる -->
+<style>
+.opening{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 48%,#1a2150 0,var(--bg) 60%);transition:opacity .7s ease,visibility .7s;cursor:pointer}
+.opening__title{margin:0;font-family:'Shippori Mincho',serif;font-weight:800;font-size:clamp(34px,9vw,56px);letter-spacing:.3em;padding-left:.3em;color:var(--gold);text-shadow:0 0 24px #f2c46d66;opacity:0;filter:blur(10px);transform:translateY(10px);transition:opacity 1.2s ease,filter 1.2s ease,transform 1.2s ease}
+.opening__dots{position:absolute;top:calc(50% + clamp(34px,9vw,56px));display:flex;gap:12px;opacity:0;transition:opacity 1.2s ease .3s}
+.opening__dots i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.opening.is-in .opening__title{opacity:1;filter:none;transform:none}
+.opening.is-in .opening__dots{opacity:1}
+.opening.is-out .opening__title{opacity:0;filter:blur(8px);transform:translateY(-6px);transition-duration:.9s}
+.opening.is-out .opening__dots{opacity:0;transition-delay:0s}
+.opening.is-gone{opacity:0;visibility:hidden}
+/* ローディングのあとの案内 */
+.guide{position:fixed;inset:0;z-index:99;display:flex;padding:24px 18px;background:radial-gradient(circle at 50% 40%,#1a2150 0,var(--bg) 65%);transition:opacity .7s ease,visibility .7s;overflow-y:auto}
+.guide[hidden]{display:none}
+.guide.is-gone{opacity:0;visibility:hidden}
+.guide__box{max-width:560px;margin:auto;display:flex;flex-direction:column;gap:14px}
+.guide__kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--gold)}
+.guide__text p{margin:0 0 10px;font-size:clamp(15px,4.2vw,17px);line-height:1.95;color:var(--sub);opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s ease;transition-delay:calc(var(--i) * .7s)}
+.guide__text p:last-child{color:var(--ink);font-weight:700}
+.guide.is-in .guide__text p{opacity:1;transform:none}
+.guide__start{align-self:center;margin-top:8px;min-height:48px;padding:0 28px;border:0;border-radius:12px;font-weight:700;background:var(--gold);color:#0E1330;opacity:0;transition:opacity .8s ease;transition-delay:calc(var(--n) * .7s + .4s)}
+.guide.is-in .guide__start{opacity:1}
+</style>
+<div class="opening" id="opening" role="status" aria-label="四元素ラボ">
+  <p class="opening__title" aria-hidden="true">四元素ラボ</p>
+  <div class="opening__dots" aria-hidden="true"><i style="--c:var(--fire)"></i><i style="--c:var(--earth)"></i><i style="--c:var(--air)"></i><i style="--c:var(--water)"></i></div>
+</div>
+<div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-kicker" hidden>
+  <div class="guide__box">
+    <p class="guide__kicker" id="guide-kicker">ようこそ、四元素の世界へ</p>
+    <div class="guide__text">
+      <p style="--i:0">このアプリでは、四元素の世界を探求していきます。</p>
+      <p style="--i:1">四元素とは、火、地、風、水のことです。</p>
+      <p style="--i:2">昔の哲学者は、この4つの元素で世界は成り立っていると考えました。</p>
+      <p style="--i:3">いまでは科学も発展して、古臭い考え方と思うかもしれませんが、実はなかなか味わい深く魅力的な世界なのです。</p>
+      <p style="--i:4">その魅力に迫るべく、みなさんを四元素の世界にお連れします。</p>
+      <p style="--i:5">では、最初は四元素との対話を見ていきましょう✨</p>
+    </div>
+    <button type="button" class="guide__start" id="guide-start" style="--n:6">四元素との対話へ</button>
+  </div>
+</div>
+<script>
+(() => {
+  const KEY = 'elements:opening-shown';   // ほかのアプリと同じドメインでも混ざらないよう、アプリ名を付ける
+  const el = document.getElementById('opening');
+  const guide = document.getElementById('guide');
+  let shown = false;
+  try { shown = sessionStorage.getItem(KEY) === '1'; sessionStorage.setItem(KEY, '1'); } catch (e) {}
+  if (shown) { el.remove(); guide.remove(); return; }
+
+  // ローディングのあとの案内。文が1つずつ出て、最後にボタン。押すと本編（対話）へ
+  const showGuide = () => {
+    guide.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => guide.classList.add('is-in')));
+    const start = document.getElementById('guide-start');
+    start.focus({ preventScroll: true });
+    start.addEventListener('click', () => {
+      guide.classList.add('is-gone');
+      setTimeout(() => guide.remove(), 700);
+      scrollTo(0, 0);
+    }, { once: true });
+  };
+
+  const timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    timers.forEach(clearTimeout);
+    showGuide();   // 案内を下に出してから、ローディングを消す
+    el.classList.add('is-gone');
+    setTimeout(() => el.remove(), 700);
+  };
+  // 文字が明朝体で出るように、フォントの読み込みを待ってから始める（最大1.5秒）
+  const start = () => {
+    if (done || el.classList.contains('is-in')) return;
+    requestAnimationFrame(() => el.classList.add('is-in'));   // フワッと出す（1.2秒）
+    later(() => el.classList.add('is-out'), 2400);             // 少し見せてから消す（0.9秒）
+    later(finish, 3300);                                       // 背景ごと消して本編へ
+  };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+  setTimeout(start, 1500);
+  el.addEventListener('click', finish);
+  addEventListener('keydown', finish, { once: true });
+})();
+</script>
 <main>
 <style>
 header{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
@@ -55,7 +142,9 @@ header h1{font-size:clamp(30px,7vw,42px)}
 </style>
   <span class="kicker">一　対話</span>
   <h2 id="h0">元素たちに聞いてみる</h2>
-  <div id="dlgs" style="display:flex;flex-direction:column;gap:12px"></div>
+  <p class="note">元素を選んで、一人ずつ話を聞いてみましょう。最後は四人そろっての対話です。</p>
+  <div class="tabs" role="tablist" id="dlgTabs" aria-label="対話の相手"></div>
+  <div id="dlgs" role="tabpanel"></div>
 </section>
 
 <!-- 2 ワード -->
@@ -166,7 +255,7 @@ details ul{margin:8px 0 0;padding-left:1.2em;columns:2;column-gap:20px}
 .tag{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999px;background:var(--c);color:#0E1330;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:700;vertical-align:middle}
 </style>
   <span class="kicker">七　応用｜仕事</span>
-  <h2 id="h6">職種の四元素</h2>
+  <h2 id="h6">仕事の四元素</h2>
   <p class="note">仕事にも、主に扱う元素があります。あなたの強い元素の仕事に印を付けました。</p>
   <div class="jobs" id="jobs"></div>
   <div class="job"><h3 style="color:var(--gold)">一つの職場の中にも四元素</h3><p>IT開発なら、方向を決めて動かすPMは火、構造を考える設計は風、形にして保つ実装と運用は地、使う人と作る人の気持ちを汲むUXやサポートは水です。</p></div>
@@ -212,8 +301,16 @@ const P=[['Sun','太陽',3],['Moon','月',3],['Mercury','水星',2],['Venus','�
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---- build static parts ----
-$('dlgs').innerHTML=DLG.map(([el,lines])=>'<div class="dlg" style="--c:'+E[el].c+'"><h3>'+E[el].k+'</h3>'+lines.map(([who,t])=>'<p class="'+(who==='me'?'me':'')+'"><b>'+(who==='me'?E[el].k:'問い手')+'</b>'+esc(t)+'</p>').join('')+'</div>').join('')
- +'<div class="dlg" style="--c:var(--gold)"><h3>四人そろって</h3><p><b>問い手</b>結局、誰が一番大事なのですか</p><p class="me" style="--c:var(--fire)"><b>火</b>始めるのは俺だ</p><p class="me" style="--c:var(--earth)"><b>地</b>続けるのはわたしです</p><p class="me" style="--c:var(--air)"><b>風</b>広げるのはぼく</p><p class="me" style="--c:var(--water)"><b>水</b>つなぎ留めるのは、わたし</p><p><b>問い手</b>つまり……</p><p class="me"><b>四人</b>一人じゃ、回らない</p></div>';
+const DLG_HTML=Object.fromEntries(DLG.map(([el,lines])=>[el,'<div class="dlg" style="--c:'+E[el].c+'"><h3>'+E[el].k+'</h3>'+lines.map(([who,t])=>'<p class="'+(who==='me'?'me':'')+'"><b>'+(who==='me'?E[el].k:'聞き手')+'</b>'+esc(t)+'</p>').join('')+'</div>']));
+DLG_HTML.all='<div class="dlg" style="--c:var(--gold)"><h3>四人そろって</h3><p><b>聞き手</b>結局、誰が一番大事なのですか</p><p class="me" style="--c:var(--fire)"><b>火</b>始めるのは俺だ</p><p class="me" style="--c:var(--earth)"><b>地</b>続けるのはわたしです</p><p class="me" style="--c:var(--air)"><b>風</b>広げるのはぼく</p><p class="me" style="--c:var(--water)"><b>水</b>つなぎ留めるのは、わたし</p><p><b>聞き手</b>つまり……</p><p class="me"><b>四人</b>一人じゃ、回らない</p></div>';
+// 対話は元素ごとに1つずつ見せる（タブで切り替え。最後は四人そろって）
+let dlgTab='fire';
+function drawDlg(){
+  $('dlgTabs').innerHTML=[...ELS,'all'].map(k=>'<button type="button" role="tab" data-e="'+k+'" aria-selected="'+(k===dlgTab)+'" aria-controls="dlgs" style="--c:'+(k==='all'?'var(--gold)':E[k].c)+'">'+(k==='all'?'四人':E[k].k)+'</button>').join('');
+  $('dlgs').innerHTML=DLG_HTML[dlgTab];
+}
+$('dlgTabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){dlgTab=b.dataset.e;drawDlg()}});
+drawDlg();
 let tab='fire';
 function drawWords(){
   $('tabs').innerHTML=ELS.map(e=>'<button type="button" role="tab" data-e="'+e+'" aria-selected="'+(e===tab)+'" style="--c:'+E[e].c+'">'+E[e].k+'</button>').join('');
