@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四元素の器</title>
+<meta name="claude:search" content="四元素（火・地・風・水）を対話と言葉で感じ、自分で最も強い元素と弱い元素を予想してから、生年月日で計算したホロスコープの四元素の割合と答え合わせをするアプリです。結果は器に溜まる四色の層で表され、仕事の職種にも応用できます。紺色の夜空に四色の元素が映える、象徴を学ぶための道具です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0E1330;--panel:#161C42;--line:#34406A;--ink:#EEF1FF;--sub:#C9CEF0;--mute:#A9B2DE;--gold:#F2C46D;--fire:#E8775A;--earth:#C9A867;--air:#A9D3F0;--water:#5B8FD9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Noto Sans JP',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Shippori Mincho',serif;font-weight:800;margin:0;line-height:1.2}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.lab{font-size:13px;font-weight:700;color:var(--gold)}
+header h1{font-size:clamp(30px,7vw,42px)}
+.prog{display:flex;gap:6px;margin:10px 0 18px}
+.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--gold)}
+.step{display:none;flex-direction:column;gap:16px}
+.step.on{display:flex}
+.kicker{font-size:13px;font-weight:700;color:var(--gold)}
+.step h2{font-size:26px}
+.note{margin:0;font-size:14px;color:var(--mute)}
+.nav{display:flex;gap:10px;margin-top:8px}
+.nav button{flex:1;min-height:48px;border-radius:12px;font-weight:700}
+.next{border:0;background:var(--gold);color:#0E1330}
+.next:disabled{opacity:.4;cursor:default}
+.back{border:1px solid var(--line);background:transparent;color:var(--sub)}
+</style>
+<header>
+  <span class="lab">双葉図柄｜四元素ラボ</span>
+  <h1>四元素の器</h1>
+</header>
+<div class="prog" id="prog" aria-hidden="true"></div>
+
+<!-- 1 対話 -->
+<section class="step" data-s="0" aria-labelledby="h0">
+<style>
+.dlg{background:var(--panel);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--c)}
+.dlg h3{font-size:20px;color:var(--c)}
+.dlg p{margin:0;display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:4px}
+.dlg b{font-weight:700;color:var(--mute)}
+.dlg .me b{color:var(--c)}
+</style>
+  <span class="kicker">一　対話</span>
+  <h2 id="h0">元素たちに聞いてみる</h2>
+  <div id="dlgs" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<!-- 2 ワード -->
+<section class="step" data-s="1" aria-labelledby="h1">
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1 1 70px;min-height:44px;border-radius:999px;border:1px solid var(--c);background:transparent;color:var(--c);font-weight:700}
+.tabs button[aria-selected=true]{background:var(--c);color:#0E1330}
+.words{display:flex;flex-wrap:wrap;gap:8px;padding:14px;border-radius:14px;background:var(--panel)}
+.words span{padding:3px 12px;border-radius:999px;border:1px solid var(--c);color:var(--ink);font-size:15px}
+</style>
+  <span class="kicker">二　ことば</span>
+  <h2 id="h1">元素ごとの五十の言葉</h2>
+  <p class="note">説明の前に、まず眺めてみてください。言葉の群れから、それぞれの元素の感じが見えてきます。</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="words" id="words" role="tabpanel"></div>
+</section>
+
+<!-- 3 解説 -->
+<section class="step" data-s="2" aria-labelledby="h2">
+<style>
+.ex{background:var(--panel);border-radius:14px;padding:18px;margin:0;font-size:17px;line-height:1.9}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.four div{border-radius:12px;padding:10px 12px;border:1px solid var(--c)}
+.four b{font-family:'Shippori Mincho',serif;font-size:22px;color:var(--c);margin-right:6px}
+</style>
+  <span class="kicker">三　解説</span>
+  <h2 id="h2">四元素とは</h2>
+  <p class="ex">四元素は、古代ギリシアで生まれた、世界を形づくる四つの素材の考え方です。火は始める力、地は形にして続ける力、風は情報を運びつなぐ力、水は感じて結びつける力。占星術では12のサインがこの四つに分かれ、生まれたときの天体の配置から、あなたの中の四元素の割合がわかります。多い少ないに良し悪しはありません。足りない元素は、人との関わりや意識の向け方で補うことができます。</p>
+  <div class="four" id="four"></div>
+</section>
+
+<!-- 4 予想 -->
+<section class="step" data-s="3" aria-labelledby="h3">
+<style>
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pick button{min-height:64px;border-radius:12px;border:2px solid var(--c);background:transparent;color:var(--c);font-family:'Shippori Mincho',serif;font-size:26px;font-weight:800}
+.pick button[aria-pressed=true]{background:var(--c);color:#0E1330}
+.pick button:disabled{opacity:.3;cursor:default}
+.q{font-weight:700;margin:6px 0 -6px}
+</style>
+  <span class="kicker">四　予想</span>
+  <h2 id="h3">あなたは、どの元素が最も強く、最も弱いと思いますか？</h2>
+  <p class="note">直感で選んでください。答え合わせは、このあとホロスコープで行います。</p>
+  <p class="q">最も強い元素</p>
+  <div class="pick" id="pStrong"></div>
+  <p class="q">最も弱い元素</p>
+  <div class="pick" id="pWeak"></div>
+</section>
+
+<!-- 5 生年月日 -->
+<section class="step" data-s="4" aria-labelledby="h4">
+<style>
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:var(--panel);border-radius:14px;padding:16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--sub)}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label.check{flex-direction:row;align-items:center;gap:8px}
+label.check input{min-height:0;width:20px;height:20px}
+</style>
+  <span class="kicker">五　ホロスコープ</span>
+  <h2 id="h4">生まれた日と時刻</h2>
+  <div class="form">
+    <label>生年月日<input type="date" id="bd" value="1990-04-10"></label>
+    <label>生まれた時刻<input type="time" id="bt" value="06:30"></label>
+    <label class="check"><input type="checkbox" id="unk"> 時刻がわからない</label>
+    <label>時差<select id="tz"></select></label>
+  </div>
+  <p class="note">入っているのは見本の日付です。計算はこの端末の中だけで行い、どこにも送信しません。時刻がわからない場合は正午で計算します（月の星座が変わることがあります）。</p>
+</section>
+
+<!-- 6 結果 -->
+<section class="step" data-s="5" aria-labelledby="h5">
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center}
+@media(max-width:560px){.res{grid-template-columns:minmax(0,1fr)}}
+.vessel svg{display:block;width:100%;max-width:260px;margin:0 auto}
+.lay{transition:height 1.2s ease-out,y 1.2s ease-out}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3em;gap:8px;align-items:center}
+.bar span{font-family:'Shippori Mincho',serif;font-size:20px;font-weight:800;color:var(--c)}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--c)}
+.bar b{text-align:right;font-weight:500;color:var(--sub)}
+.verdict{background:var(--panel);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.verdict h3{font-size:22px;color:var(--gold)}
+.verdict p{margin:0}
+details{font-size:14px;color:var(--sub)}
+details ul{margin:8px 0 0;padding-left:1.2em;columns:2;column-gap:20px}
+</style>
+  <span class="kicker">六　答え合わせ</span>
+  <h2 id="h5">あなたの器</h2>
+  <div class="res">
+    <div class="vessel" id="vessel"></div>
+    <div class="bars" id="bars"></div>
+  </div>
+  <p class="note">器の中では、重い元素ほど下に沈みます。下から地、水、風、火の順です。</p>
+  <div class="verdict" id="verdict"></div>
+  <details><summary>天体の位置を見る</summary><ul id="pl"></ul></details>
+</section>
+
+<!-- 7 応用：仕事 -->
+<section class="step" data-s="6" aria-labelledby="h6">
+<style>
+.jobs{display:flex;flex-direction:column;gap:10px}
+.job{border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:var(--panel)}
+.job.hit{border:2px solid var(--c)}
+.job h3{font-size:19px;color:var(--c)}
+.job p{margin:4px 0 0;font-size:15px}
+.tag{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999px;background:var(--c);color:#0E1330;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:700;vertical-align:middle}
+</style>
+  <span class="kicker">七　応用｜仕事</span>
+  <h2 id="h6">職種の四元素</h2>
+  <p class="note">仕事にも、主に扱う元素があります。あなたの強い元素の仕事に印を付けました。</p>
+  <div class="jobs" id="jobs"></div>
+  <div class="job"><h3 style="color:var(--gold)">一つの職場の中にも四元素</h3><p>IT開発なら、方向を決めて動かすPMは火、構造を考える設計は風、形にして保つ実装と運用は地、使う人と作る人の気持ちを汲むUXやサポートは水です。</p></div>
+  <p class="note">ふたりの関係を読むシナストリーは、サインと天体を学ぶ次の占星術アプリで扱います。</p>
+</section>
+
+<div class="nav">
+  <button class="back" id="back" type="button">もどる</button>
+  <button class="next" id="next" type="button">つぎへ</button>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ELS=['fire','earth','air','water'];
+const E={
+  fire:{k:'火',c:'var(--fire)',hex:'#E8775A',power:'始める力'},
+  earth:{k:'地',c:'var(--earth)',hex:'#C9A867',power:'形にして続ける力'},
+  air:{k:'風',c:'var(--air)',hex:'#A9D3F0',power:'運び、つなぐ力'},
+  water:{k:'水',c:'var(--water)',hex:'#5B8FD9',power:'感じ、結びつける力'}
+};
+const DLG=[
+ ['fire',[['問','あなたは何者ですか'],['me','始める者だ。誰も動かないなら、まず俺が動く'],['問','怖くはないのですか'],['me','怖いさ。でも、燃えないまま終わる方がもっと怖い'],['問','弱点は？'],['me','すぐ燃え尽きること。続けるのは、地のやつに任せてる']]],
+ ['earth',[['問','あなたは何者ですか'],['me','……形にする者です。急がなくていいですよ'],['問','地味だと言われませんか'],['me','言われますね。でも、家も畑も、わたしがいないと建ちません'],['問','弱点は？'],['me','変わるのが苦手です。風さんにはいつも急かされます']]],
+ ['air',[['問','あなたは何者ですか'],['me','つなぐ者！ あっちで聞いた話を、こっちに運ぶのが仕事なんだ'],['問','落ち着きがないですね'],['me','そう？ 止まったら、ぼくは風じゃなくなっちゃうからね'],['問','弱点は？'],['me','頭でわかっても、気持ちがついてこないこと。そこは水に教わってる']]],
+ ['water',[['問','あなたは何者ですか'],['me','感じる者です。あなたが言葉にしなかったことも、届いていますよ'],['問','涙もろいと言われませんか'],['me','ええ。でも、泣けるから、また流れていけるんです'],['問','弱点は？'],['me','境目がわからなくなること。自分の形は、地さんに支えてもらっています']]]
+];
+const WORDS={
+ fire:'熱、炎、光、太陽、赤、南、雷、稲妻、火山、鍛冶、剣、松明、心臓、視覚、情熱、熱狂、意志、意欲、野心、勇気、闘志、決断、挑戦、始まり、先駆け、ひらめき、直観、行動、衝動、突破、自信、誇り、名誉、勝利、カリスマ、自己表現、創造性、冒険、競争、怒り、浄化、変容、指導力、王、英雄、祝祭、遊び心、若さ、未来、生命力',
+ earth:'大地、土、岩、石、山、森、樹木、種、根、畑、家、器、宝石、茶色、骨、身体、食べ物、物質、形、重さ、構造、安定、秩序、忍耐、継続、規律、責任、慎重さ、倹約、実務、手仕事、職人技、五感、現実感覚、資源、お金、所有、価値、蓄積、収穫、豊穣、伝統、守ること、信頼性、健康、成熟、老い、過去、現在、時間',
+ air:'風、空気、空、雲、鳥、翼、黄色、東、香り、音、声、歌、呼吸、言葉、文字、本、手紙、メディア、インターネット、思考、論理、分析、抽象化、知性、情報、伝達、会話、議論、つながり、ネットワーク、好奇心、客観性、俯瞰、公平さ、平等、理念、計画、学び、交換、市場、都市、社交、友情、多様性、機知、自由、移動、旅、軽やかさ、変化の兆し',
+ water:'海、川、泉、湖、雨、霧、氷、波、潮、月、鯨、血、青、北、流れ、潤い、感情、共感、受容、包容、癒し、慈悲、許し、献身、自己犠牲、親密さ、絆、母性、胎内、哀しみ、涙、郷愁、記憶、夢、眠り、闇、無意識、想像力、感受性、霊感、祈り、詩、音楽、芸術、深み、ゆらぎ、境界のなさ、浄め、溶け合うこと、再生'
+};
+const JOBS={
+ fire:['始める、動かす','起業、営業、企画、プロデューサー、スポーツ、エンタメ'],
+ earth:['形にする、保つ','製造、建設、農業、経理、品質管理、設備やインフラの運用'],
+ air:['情報を扱う、つなぐ','エンジニア、研究、マーケティング、広報、編集、教育、コンサル'],
+ water:['気持ちを汲む、ケアする','看護、介護、接客、カウンセリング、人事、芸術']
+};
+const SIGNS=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
+const P=[['Sun','太陽',3],['Moon','月',3],['Mercury','水星',2],['Venus','金星',2],['Mars','火星',2],['Jupiter','木星',1],['Saturn','土星',1],['Uranus','天王星',.5],['Neptune','海王星',.5],['Pluto','冥王星',.5]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- build static parts ----
+$('dlgs').innerHTML=DLG.map(([el,lines])=>'<div class="dlg" style="--c:'+E[el].c+'"><h3>'+E[el].k+'</h3>'+lines.map(([who,t])=>'<p class="'+(who==='me'?'me':'')+'"><b>'+(who==='me'?E[el].k:'問い手')+'</b>'+esc(t)+'</p>').join('')+'</div>').join('')
+ +'<div class="dlg" style="--c:var(--gold)"><h3>四人そろって</h3><p><b>問い手</b>結局、誰が一番大事なのですか</p><p class="me" style="--c:var(--fire)"><b>火</b>始めるのは俺だ</p><p class="me" style="--c:var(--earth)"><b>地</b>続けるのはわたしです</p><p class="me" style="--c:var(--air)"><b>風</b>広げるのはぼく</p><p class="me" style="--c:var(--water)"><b>水</b>つなぎ留めるのは、わたし</p><p><b>問い手</b>つまり……</p><p class="me"><b>四人</b>一人じゃ、回らない</p></div>';
+let tab='fire';
+function drawWords(){
+  $('tabs').innerHTML=ELS.map(e=>'<button type="button" role="tab" data-e="'+e+'" aria-selected="'+(e===tab)+'" style="--c:'+E[e].c+'">'+E[e].k+'</button>').join('');
+  $('words').style.setProperty('--c',E[tab].c);
+  $('words').innerHTML=WORDS[tab].split('、').map(w=>'<span>'+esc(w)+'</span>').join('');
+}
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){tab=b.dataset.e;drawWords()}});
+drawWords();
+$('four').innerHTML=ELS.map(e=>'<div style="--c:'+E[e].c+'"><b>'+E[e].k+'</b>'+E[e].power+'</div>').join('');
+for(const id of ['tz']){const s=$(id);for(let h=-12;h<=14;h++){const o=document.createElement('option');o.value=h;o.textContent='UTC'+(h>=0?'+':'')+h+(h===9?'（日本）':'');if(h===9)o.selected=true;s.appendChild(o)}}
+$('unk').addEventListener('change',()=>{$('bt').disabled=$('unk').checked});
+
+// ---- prediction ----
+let guess={strong:null,weak:null};
+function drawPick(){
+  for(const [id,key,other] of [['pStrong','strong','weak'],['pWeak','weak','strong']]){
+    $(id).innerHTML=ELS.map(e=>'<button type="button" data-e="'+e+'" aria-pressed="'+(guess[key]===e)+'" '+(guess[other]===e?'disabled':'')+' style="--c:'+E[e].c+'" aria-label="'+E[e].k+'">'+E[e].k+'</button>').join('');
+  }
+  setNav();
+}
+$('pStrong').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&!b.disabled){guess.strong=b.dataset.e;drawPick()}});
+$('pWeak').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&!b.disabled){guess.weak=b.dataset.e;drawPick()}});
+
+// ---- astronomy ----
+function chart(dId,tId,uId,zId){
+  const [y,m,d]=$(dId).value.split('-').map(Number);
+  let hh=12,mm=0;
+  if(!$(uId).checked&&$(tId).value)[hh,mm]=$(tId).value.split(':').map(Number);
+  const t=Astronomy.MakeTime(new Date(Date.UTC(y,m-1,d,hh,mm)-Number($(zId).value)*3600000));
+  const lon=b=>b==='Sun'?Astronomy.SunPosition(t).elon:b==='Moon'?Astronomy.EclipticGeoMoon(t).lon:Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body[b],t,true)).elon;
+  const sc={fire:0,earth:0,air:0,water:0},pos={};let tot=0,sunEl='fire';const rows=[];
+  for(const [b,n,w] of P){const L=((lon(b)%360)+360)%360,i=Math.floor(L/30),el=ELS[i%4];pos[b]=L;sc[el]+=w;tot+=w;if(b==='Sun')sunEl=el;rows.push(n+'｜'+SIGNS[i]+' '+Math.floor(L%30)+'°')}
+  const pct={};for(const k of ELS)pct[k]=Math.round(sc[k]/tot*100);
+  let hi=sunEl,lo=ELS[0];for(const k of ELS){if(sc[k]>sc[hi])hi=k;if(sc[k]<sc[lo])lo=k}
+  return {pct,hi,lo,rows,pos};
+}
+function bars(pct){return ELS.map(k=>'<div class="bar" style="--c:'+E[k].c+'"><span>'+E[k].k+'</span><i style="width:'+Math.max(pct[k],2)+'%"></i><b>'+pct[k]+'%</b></div>').join('')}
+function vesselSVG(pct,grow){
+  const order=['earth','water','air','fire'];const top=60,bot=307,H=bot-top;let y=bot,o='';
+  o+='<defs><clipPath id="vc"><path d="M70 50 C70 40 190 40 190 50 L190 70 C232 96 246 160 236 220 C226 278 190 306 130 306 C70 306 34 278 24 220 C14 160 28 96 70 70 Z"/></clipPath></defs>';
+  o+='<g clip-path="url(#vc)"><rect x="0" y="0" width="260" height="320" fill="#0A0F28"/>';
+  for(const k of order){const h=H*pct[k]/100;y-=h;o+='<rect class="lay" x="0" y="'+(grow?y:bot)+'" width="260" height="'+(grow?h:0)+'" fill="'+E[k].hex+'" data-y="'+y+'" data-h="'+h+'"/>'}
+  o+='</g><path d="M70 50 C70 40 190 40 190 50 L190 70 C232 96 246 160 236 220 C226 278 190 306 130 306 C70 306 34 278 24 220 C14 160 28 96 70 70 Z" fill="none" stroke="#F2C46D" stroke-width="3"/>';
+  o+='<ellipse cx="130" cy="50" rx="60" ry="8" fill="none" stroke="#F2C46D" stroke-width="2" opacity=".7"/>';
+  return '<svg viewBox="0 0 260 320" role="img" aria-label="四元素の割合を層で表した器">'+o+'</svg>';
+}
+let me=null;
+function result(){
+  me=chart('bd','bt','unk','tz');
+  $('vessel').innerHTML=vesselSVG(me.pct,false);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const r of $('vessel').querySelectorAll('.lay')){r.setAttribute('y',r.dataset.y);r.setAttribute('height',r.dataset.h)}}));
+  $('bars').innerHTML=bars(me.pct);
+  $('pl').innerHTML=me.rows.map(r=>'<li>'+r+'</li>').join('');
+  const s=guess.strong===me.hi,w=guess.weak===me.lo;
+  const real='最も強いのは'+E[me.hi].k+'（'+me.pct[me.hi]+'%）、最も弱いのは'+E[me.lo].k+'（'+me.pct[me.lo]+'%）でした。あなたの予想は、強い元素が'+E[guess.strong].k+'、弱い元素が'+E[guess.weak].k+'です。';
+  let title,body;
+  if(s&&w){title='予想どおりでした';body='あなたは、自分の中の元素の配合をよく知っています。'}
+  else if(s){title='強い元素は当たりました';body='弱い元素の予想が外れました。'+E[guess.weak].k+'は、少ないと感じていても、実は使える力として持っているのかもしれません。'}
+  else if(w){title='弱い元素は当たりました';body='強い元素の予想が外れました。'+E[me.hi].k+'は、多く持っているのに、まだ自覚していない力かもしれません。'}
+  else {title='予想と違いました';body='生まれ持った配合と、いまの自分の感覚がずれています。持っているのに使っていない元素と、多いのに自覚していない元素。そのずれ自体が、自分を知る入口になります。'}
+  $('verdict').innerHTML='<h3>'+title+'</h3><p>'+real+'</p><p>'+body+'</p>';
+  $('jobs').innerHTML=ELS.map(e=>'<div class="job'+(e===me.hi?' hit':'')+'" style="--c:'+E[e].c+'"><h3>'+E[e].k+'｜'+JOBS[e][0]+(e===me.hi?'<span class="tag">あなたの強い元素</span>':'')+'</h3><p>'+JOBS[e][1]+'</p></div>').join('');
+}
+
+// ---- steps ----
+const N=7;let cur=0;
+$('prog').innerHTML=Array.from({length:N},()=>'<i></i>').join('');
+function setNav(){
+  $('back').style.visibility=cur===0?'hidden':'visible';
+  $('next').style.visibility=cur===N-1?'hidden':'visible';
+  $('next').disabled=cur===3&&!(guess.strong&&guess.weak);
+  $('next').textContent=cur===4?'答え合わせをする':'つぎへ';
+}
+function go(n){
+  cur=Math.max(0,Math.min(N-1,n));
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',Number(s.dataset.s)===cur));
+  $('prog').querySelectorAll('i').forEach((b,i)=>b.classList.toggle('on',i<=cur));
+  if(cur===5){if(window.Astronomy)result();else $('verdict').innerHTML='<p>星の計算に使うライブラリを読み込めませんでした。ページを再読み込みしてください。</p>'}
+  setNav();window.scrollTo(0,0);
+}
+$('next').addEventListener('click',()=>go(cur+1));
+$('back').addEventListener('click',()=>go(cur-1));
+drawPick();go(0);
+}
+</script>
+</body>
+</html>
