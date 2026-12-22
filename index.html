@@ -261,6 +261,27 @@ details ul{margin:8px 0 0;padding-left:1.2em;columns:2;column-gap:20px}
   <div class="job"><h3 style="color:var(--gold)">一つの職場の中にも四元素</h3><p>IT開発なら、方向を決めて動かすPMは火、構造を考える設計は風、形にして保つ実装と運用は地、使う人と作る人の気持ちを汲むUXやサポートは水です。</p></div>
 </section>
 
+<!-- 8 おわりに -->
+<section class="step" data-s="7" aria-labelledby="h7">
+<style>
+.outro{display:flex;flex-direction:column;gap:14px}
+.outro p{margin:0;font-size:clamp(15px,4.2vw,17px);line-height:1.95;color:var(--sub)}
+.outro .last{color:var(--ink);font-weight:700}
+.outro__link{align-self:center;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;border:1px solid var(--gold);color:var(--gold);font-weight:700;text-decoration:none}
+.outro__link:hover,.outro__link:focus-visible{background:var(--gold);color:#0E1330}
+</style>
+  <span class="kicker">八　おわりに</span>
+  <h2 id="h7">あなたの身の回りの四元素</h2>
+  <div class="outro">
+    <p>四元素の世界を覗いてきましたが、いかがだったでしょうか？<br>何か気づきはありましたか？</p>
+    <p>あなたの身の回りの四元素について、考えてみましょう！<br>たとえば、家の中の四元素や身体の四元素についてはどうでしょうか？</p>
+    <p>四元素のバランスが取れ、流れることで、場が整っていきます。</p>
+    <p>双葉図柄では、四元素目線で、世界を考察しています。<br>ご興味があれば、記事をご覧ください。</p>
+    <a class="outro__link" href="https://note.com/futabazugara/m/m4c5068e1e3ed" target="_blank" rel="noopener">四元素の記事を読む（note）</a>
+    <p class="last">では、引き続き、四元素の世界をお楽しみください✨<br>ハッピー、四元素ライフを🔥🌎💨💧</p>
+  </div>
+</section>
+
 <div class="nav">
   <button class="back" id="back" type="button">もどる</button>
   <button class="next" id="next" type="button">つぎへ</button>
@@ -279,10 +300,10 @@ const E={
   water:{k:'水',c:'var(--water)',hex:'#5B8FD9',power:'感じ、結びつける力'}
 };
 const DLG=[
- ['fire',[['問','あなたは何者ですか'],['me','始める者だ。誰も動かないなら、まず俺が動く'],['問','怖くはないのですか'],['me','怖いさ。でも、燃えないまま終わる方がもっと怖い'],['問','弱点は？'],['me','すぐ燃え尽きること。続けるのは、地のやつに任せてる']]],
- ['earth',[['問','あなたは何者ですか'],['me','……形にする者です。急がなくていいですよ'],['問','地味だと言われませんか'],['me','言われますね。でも、家も畑も、わたしがいないと建ちません'],['問','弱点は？'],['me','変わるのが苦手です。風さんにはいつも急かされます']]],
- ['air',[['問','あなたは何者ですか'],['me','つなぐ者！ あっちで聞いた話を、こっちに運ぶのが仕事なんだ'],['問','落ち着きがないですね'],['me','そう？ 止まったら、ぼくは風じゃなくなっちゃうからね'],['問','弱点は？'],['me','頭でわかっても、気持ちがついてこないこと。そこは水に教わってる']]],
- ['water',[['問','あなたは何者ですか'],['me','感じる者です。あなたが言葉にしなかったことも、届いていますよ'],['問','涙もろいと言われませんか'],['me','ええ。でも、泣けるから、また流れていけるんです'],['問','弱点は？'],['me','境目がわからなくなること。自分の形は、地さんに支えてもらっています']]]
+ ['fire',[['問','あなたは何者ですか？'],['me','始める者だ。誰も動かないなら、まず俺が動く'],['問','怖くはないのですか？'],['me','怖いさ。でも、燃えないまま終わる方がもっと怖い'],['問','弱点は？'],['me','すぐ燃え尽きること。続けるのは、地のやつに任せてる']]],
+ ['earth',[['問','あなたは何者ですか？'],['me','……形にする者です。急がなくていいですよ'],['問','地味だと言われませんか？'],['me','言われますね。でも、家も畑も、わたしがいないと建ちません'],['問','弱点は？'],['me','変わるのが苦手です。風さんにはいつも急かされます']]],
+ ['air',[['問','あなたは何者ですか？'],['me','つなぐ者！ あっちで聞いた話を、こっちに運ぶのが仕事なんだ'],['問','落ち着きがないですね'],['me','そう？ 止まったら、ぼくは風じゃなくなっちゃうからね'],['問','弱点は？'],['me','頭でわかっても、気持ちがついてこないこと。そこは水に教わってる']]],
+ ['water',[['問','あなたは何者ですか？'],['me','感じる者です。あなたが言葉にしなかったことも、届いていますよ'],['問','涙もろいと言われませんか？'],['me','ええ。でも、泣けるから、また流れていけるんです'],['問','弱点は？'],['me','境目がわからなくなること。自分の形は、地さんに支えてもらっています']]]
 ];
 const WORDS={
  fire:'熱、炎、光、太陽、赤、南、雷、稲妻、火山、鍛冶、剣、松明、心臓、視覚、情熱、熱狂、意志、意欲、野心、勇気、闘志、決断、挑戦、始まり、先駆け、ひらめき、直観、行動、衝動、突破、自信、誇り、名誉、勝利、カリスマ、自己表現、創造性、冒険、競争、怒り、浄化、変容、指導力、王、英雄、祝祭、遊び心、若さ、未来、生命力',
@@ -302,7 +323,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // ---- build static parts ----
 const DLG_HTML=Object.fromEntries(DLG.map(([el,lines])=>[el,'<div class="dlg" style="--c:'+E[el].c+'"><h3>'+E[el].k+'</h3>'+lines.map(([who,t])=>'<p class="'+(who==='me'?'me':'')+'"><b>'+(who==='me'?E[el].k:'聞き手')+'</b>'+esc(t)+'</p>').join('')+'</div>']));
-DLG_HTML.all='<div class="dlg" style="--c:var(--gold)"><h3>四人そろって</h3><p><b>聞き手</b>結局、誰が一番大事なのですか</p><p class="me" style="--c:var(--fire)"><b>火</b>始めるのは俺だ</p><p class="me" style="--c:var(--earth)"><b>地</b>続けるのはわたしです</p><p class="me" style="--c:var(--air)"><b>風</b>広げるのはぼく</p><p class="me" style="--c:var(--water)"><b>水</b>つなぎ留めるのは、わたし</p><p><b>聞き手</b>つまり……</p><p class="me"><b>四人</b>一人じゃ、回らない</p></div>';
+DLG_HTML.all='<div class="dlg" style="--c:var(--gold)"><h3>四人そろって</h3><p><b>聞き手</b>結局、誰が一番大事なのですか？</p><p class="me" style="--c:var(--fire)"><b>火</b>始めるのは俺だ</p><p class="me" style="--c:var(--earth)"><b>地</b>続けるのはわたしです</p><p class="me" style="--c:var(--air)"><b>風</b>広げるのはぼく</p><p class="me" style="--c:var(--water)"><b>水</b>つなぎ留めるのは、わたし</p><p><b>聞き手</b>つまり……</p><p class="me"><b>四人</b>一人じゃ、回らない</p></div>';
 // 対話は元素ごとに1つずつ見せる（タブで切り替え。最後は四人そろって）
 let dlgTab='fire';
 function drawDlg(){
@@ -376,7 +397,7 @@ function result(){
 }
 
 // ---- steps ----
-const N=7;let cur=0;
+const N=8;let cur=0;
 $('prog').innerHTML=Array.from({length:N},()=>'<i></i>').join('');
 function setNav(){
   $('back').style.visibility=cur===0?'hidden':'visible';
